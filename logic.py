@@ -59,6 +59,23 @@ SUPPLIERS_BY_TYPE = {
     ],
 }
 
+# Suppliers of other packing materials (film, wire, thread, T-shirts, ...).
+# They get email IDs and their pending POs emailed, but no CFC/CTN/TRAY
+# projection, so they are not offered in the projection dropdowns.
+OTHER_SUPPLIERS = [
+    "Chellsons Packaging Private Limited",
+    "Cosmo Films Limited-Aurangabad",
+    "Kaane Packaging Pvt.Ltd.-Uk",
+    "Madura Coats Private Ltd (Tirupur)",
+    "Paramhans Wires Pvt Ltd",
+    "Sri Vaari Garment",
+    "Trinity Packaging",
+    "Vastra Creations",
+    "Vinay International",
+    "WESTERN PACKAGING SOLUTIONS",
+    "ZIPLINE",
+]
+
 ITEM_TYPES = ["CFC", "CTN", "TRAY"]
 
 # PO Issued covers deliveries due within this many days of the as-of date,
@@ -695,7 +712,7 @@ def match_roster_supplier(name):
     key = _supplier_key(name)
     if not key:
         return None
-    roster = list(dict.fromkeys(s for sups in SUPPLIERS_BY_TYPE.values() for s in sups))
+    roster = all_suppliers()
     keys = {s: _supplier_key(s) for s in roster}
     for s, k in keys.items():
         if k == key:
@@ -874,7 +891,8 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def all_suppliers() -> list:
-    return list(dict.fromkeys(s for sups in SUPPLIERS_BY_TYPE.values() for s in sups))
+    """CFC/CTN/TRAY suppliers first, then the other packing-material suppliers."""
+    return list(dict.fromkeys([s for sups in SUPPLIERS_BY_TYPE.values() for s in sups] + OTHER_SUPPLIERS))
 
 
 def is_valid_email(addr: str) -> bool:

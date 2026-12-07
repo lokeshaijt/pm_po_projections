@@ -253,7 +253,7 @@ if "category_df" in st.session_state:
         with st.expander(f"{len(unmatched)} PO supplier name(s) not on the supplier list — their POs are not emailed"):
             st.write(", ".join(unmatched))
 
-    roster = list(dict.fromkeys(s for sups in L.SUPPLIERS_BY_TYPE.values() for s in sups))
+    roster = L.all_suppliers()
     mail_suppliers = [
         s for s in roster
         if s in set(alloc_df["Supplier"]) or s in set(po_mail["Roster Supplier"].dropna())
@@ -413,7 +413,7 @@ ui.section("—", "Supplier email IDs", "Emails go to every ID saved for the sup
 emails = get_supplier_emails()
 for supplier in L.all_suppliers():
     saved = emails.get(supplier, [])
-    types = "/".join(t for t, sups in L.SUPPLIERS_BY_TYPE.items() if supplier in sups)
+    types = "/".join(t for t, sups in L.SUPPLIERS_BY_TYPE.items() if supplier in sups) or "Other"
     label = f"{supplier} ({types})" + (f" — {', '.join(saved)}" if saved else " — no email ID")
     with st.expander(label, expanded=st.session_state.get("email_open") == supplier):
         for addr in saved:
